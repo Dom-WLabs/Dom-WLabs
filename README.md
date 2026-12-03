@@ -26,7 +26,7 @@ IT specialist with hands-on commercial experience in deploying and troubleshooti
 
 <p align="center">
   <a href="https://tryhackme.com/p/Dom0">
-    <img src="./.github/workflows/TemplateSVG.svg" alt="TryHackMe Live Stats - Dom0" />
+    <img src="./TemplateSVG.svg" alt="TryHackMe Live Stats - Dom0" />
   </a>
 </p>
 
