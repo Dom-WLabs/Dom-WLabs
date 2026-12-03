@@ -1,0 +1,31 @@
+name: Update TryHackMe Card
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate TryHackMe SVG card
+        run: python update_thm.py
+
+      - name: Commit and push updated card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add thm-card.svg
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update TryHackMe stats" && git push)
