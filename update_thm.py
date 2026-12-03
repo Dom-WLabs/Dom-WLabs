@@ -1,15 +1,28 @@
 import json
+import os
 import re
 import urllib.request
 
 USERNAME = "Dom0"
-TEMPLATE_PATH = "Assets/TemplateSVG.svg"
-OUTPUT_PATH = "Assets/thm-card.svg"
+OUTPUT_PATH = "thm-card.svg"
+TEMPLATE_CANDIDATES = [
+    "TemplateSVG.svg",
+    "template.svg",
+    "Assets/TemplateSVG.svg",
+    ".github/workflows/TemplateSVG.svg",
+]
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Accept": "application/json, text/html",
 }
+
+
+def find_template() -> str:
+    for path in TEMPLATE_CANDIDATES:
+        if os.path.exists(path):
+            return path
+    raise FileNotFoundError(f"Nie znaleziono pliku szablonu SVG w: {TEMPLATE_CANDIDATES}")
 
 
 def fetch_json(url: str) -> dict:
@@ -133,9 +146,10 @@ def get_thm_stats(username: str) -> dict:
 
 
 def main() -> None:
+    template_path = find_template()
     stats = get_thm_stats(USERNAME)
 
-    with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
+    with open(template_path, "r", encoding="utf-8") as f:
         svg = f.read()
 
     svg = (
@@ -152,7 +166,7 @@ def main() -> None:
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(svg)
 
-    print(f"Generated {OUTPUT_PATH}:", stats)
+    print(f"Generated {OUTPUT_PATH} from {template_path}:", stats)
 
 
 if __name__ == "__main__":
