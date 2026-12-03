@@ -3,6 +3,9 @@ import re
 import urllib.request
 
 USERNAME = "Dom0"
+TEMPLATE_PATH = "Assets/TemplateSVG.svg"
+OUTPUT_PATH = "Assets/thm-card.svg"
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
     "Accept": "application/json, text/html",
@@ -87,7 +90,6 @@ def get_thm_stats(username: str) -> dict:
     except Exception as exc:
         print(f"API primary fetch warning: {exc}")
 
-    # Uzupełnienie brakujących pól bezpośrednio ze strony profilu (np. ranga [0x..], liga, capability)
     try:
         html_url = f"https://tryhackme.com/p/{username}"
         req = urllib.request.Request(html_url, headers=HEADERS)
@@ -117,41 +119,4 @@ def get_thm_stats(username: str) -> dict:
         if stats["league"] == "ACTIVE LEAGUE":
             m = re.search(r'"league"\s*:\s*"([^"]+)"', html)
             if m:
-                stats["league"] = format_league(m.group(1))
-
-        if stats["level"] == "THM OPERATOR" or stats["level"].startswith("[0x"):
-            m = re.search(r'(\[0x[0-9a-fA-F]+\]\s*[A-Za-z0-9 _-]+)', html)
-            if m:
-                stats["level"] = m.group(1).strip().upper()
-
-    except Exception as inner_exc:
-        print(f"HTML fallback warning: {inner_exc}")
-
-    return stats
-
-
-def main() -> None:
-    stats = get_thm_stats(USERNAME)
-
-    with open("template.svg", "r", encoding="utf-8") as f:
-        svg = f.read()
-
-    svg = (
-        svg.replace("{{RANK}}", stats["rank"])
-        .replace("{{TOP_PCT}}", stats["top_pct"])
-        .replace("{{LEVEL}}", stats["level"])
-        .replace("{{LEAGUE}}", stats["league"])
-        .replace("{{ROOMS}}", stats["rooms"])
-        .replace("{{BADGES}}", stats["badges"])
-        .replace("{{POINTS}}", stats["points"])
-        .replace("{{CAPABILITY}}", stats["capability"])
-    )
-
-    with open("thm-card.svg", "w", encoding="utf-8") as f:
-        f.write(svg)
-
-    print("Generated thm-card.svg:", stats)
-
-
-if __name__ == "__main__":
-    main()
+                stats["league"] = format_
