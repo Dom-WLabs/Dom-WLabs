@@ -1,22 +1,24 @@
 import json
 import os
 import re
+import time
 import urllib.request
 
 USERNAME = "Dom0"
 OUTPUT_PATH = "thm-card.svg"
 TEMPLATE_CANDIDATES = ["TemplateSVG.svg", "template.svg", "Assets/TemplateSVG.svg"]
 
-# Wartości zapasowe (użyte tylko wtedy, gdy Cloudflare zablokuje IP GitHub Actions)
-FALLBACK_STATS = {
-    "rank": "ACTIVE",
-    "top_pct": "TRYHACKME MEMBER",
-    "level": "THM OPERATOR",
-    "league": "ACTIVE LEAGUE",
-    "rooms": "—",
-    "badges": "—",
-    "points": "—",
-    "capability": "—",
+# Wpisz swoje aktualne statystyki z tryhackme.com/p/Dom0
+# Używane jako baza, gdy TryHackMe zwróci HTTP 429 (Too Many Requests) dla IP GitHuba
+MY_STATS = {
+    "rank": "ACTIVE",              # np. "#45,120"
+    "top_pct": "TRYHACKME MEMBER", # np. "TOP 5% WORLDWIDE"
+    "level": "THM OPERATOR",       # np. "[0x06] HACKER"
+    "league": "ACTIVE LEAGUE",     # np. "GOLD LEAGUE"
+    "rooms": "—",                  # np. "42"
+    "badges": "—",                 # np. "12"
+    "points": "—",                 # np. "8.4K"
+    "capability": "—",             # np. "48"
 }
 
 HEADERS = {
@@ -44,11 +46,10 @@ def fetch_text(url: str) -> str:
     except ImportError:
         pass
     except Exception as exc:
-        print(f"[curl_cffi] Błąd dla {url}: {exc}")
+        print(f"[curl_cffi] Info dla {url}: {exc}")
 
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=20) as resp:
-        print(f"[urllib] {url} -> HTTP {resp.status}")
         return resp.read().decode("utf-8", errors="ignore")
 
 
@@ -63,7 +64,7 @@ def format_league(raw_league) -> str:
         raw_league = raw_league.get("name") or raw_league.get("league") or ""
     text = str(raw_league).strip().upper()
     if not text:
-        return FALLBACK_STATS["league"]
+        return MY_STATS["league"]
     return text if "LEAGUE" in text else f"{text} LEAGUE"
 
 
@@ -151,12 +152,10 @@ def extract_from_payload(payload: dict, stats: dict) -> None:
 
 
 def get_thm_stats(username: str) -> dict:
-    stats = dict(FALLBACK_STATS)
+    stats = dict(MY_STATS)
 
-    # 1. Próba przez publiczne endpointy API TryHackMe
     api_urls = [
         f"https://tryhackme.com/api/v2/public-profile?username={username}",
-        f"https://tryhackme.com/api/v2/users/public-profile?username={username}",
         f"https://tryhackme.com/api/user/{username}",
     ]
     for url in api_urls:
@@ -164,27 +163,25 @@ def get_thm_stats(username: str) -> dict:
             raw = fetch_text(url)
             if raw.lstrip().startswith("{"):
                 extract_from_payload(json.loads(raw), stats)
-                if stats["points"] != "—":
-                    break
+                if stats["points"] != MY_STATS["points"]:
+                    return stats
         except Exception as exc:
             print(f"API warning ({url}): {exc}")
+        time.sleep(2)
 
-    # 2. Parsowanie osadzonego obiektu __NEXT_DATA__ ze strony profilu
     try:
         html = fetch_text(f"https://tryhackme.com/p/{username}")
         next_data_match = re.search(
             r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.DOTALL
         )
         if next_data_match:
-            next_payload = json.loads(next_data_match.group(1))
-            extract_from_payload(next_payload, stats)
+            extract_from_payload(json.loads(next_data_match.group(1)), stats)
 
-        if stats["level"] == FALLBACK_STATS["level"]:
-            m = re.search(r'(\[0x[0-9a-fA-F]+\]\s*[A-Za-z0-9 _-]+)', html)
-            if m:
-                stats["level"] = m.group(1).strip().upper()
+        m = re.search(r'(\[0x[0-9a-fA-F]+\]\s*[A-Za-z0-9 _-]+)', html)
+        if m:
+            stats["level"] = m.group(1).strip().upper()
     except Exception as exc:
-        print(f"HTML profile warning: {exc}")
+        print(f"HTML fallback warning: {exc}")
 
     return stats
 
@@ -192,21 +189,13 @@ def get_thm_stats(username: str) -> dict:
 def main() -> None:
     template_path = find_template()
     stats = get_thm_stats(USERNAME)
-    print("Wynik końcowy statystyk:", stats)
+    print("Zapisywane statystyki:", stats)
 
     with open(template_path, "r", encoding="utf-8") as f:
         svg = f.read()
 
-    svg = (
-        svg.replace("{{RANK}}", stats["rank"])
-        .replace("{{TOP_PCT}}", stats["top_pct"])
-        .replace("{{LEVEL}}", stats["level"])
-        .replace("{{LEAGUE}}", stats["league"])
-        .replace("{{ROOMS}}", stats["rooms"])
-        .replace("{{BADGES}}", stats["badges"])
-        .replace("{{POINTS}}", stats["points"])
-        .replace("{{CAPABILITY}}", stats["capability"])
-    )
+    for key, val in stats.items():
+        svg = svg.replace("{{" + key.upper() + "}}", val)
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(svg)
