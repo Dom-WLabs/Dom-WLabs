@@ -4,8 +4,8 @@
 ### Aspiring Cybersecurity | Network Security
 
 [![TryHackMe](https://img.shields.io/badge/TryHackMe-Dom0-212c42?style=for-the-badge&logo=tryhackme&logoColor=88cc14)](https://tryhackme.com/p/Dom0)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Dominik%20Witkowski-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/)
-[![Email](https://img.shields.io/badge/ProtonMail-dominik.witkowski1%40proton.me-6D4AFF?style=for-the-badge&logo=protonmail&logoColor=white)](mailto:dominik.witkowski1@proton.me)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/)
+[![Email](https://img.shields.io/badge/ProtonMail-6D4AFF?style=for-the-badge&logo=protonmail&logoColor=white)](mailto:dominik.witkowski1@proton.me)
 
 </div>
 
