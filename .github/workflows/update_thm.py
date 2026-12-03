@@ -119,4 +119,41 @@ def get_thm_stats(username: str) -> dict:
         if stats["league"] == "ACTIVE LEAGUE":
             m = re.search(r'"league"\s*:\s*"([^"]+)"', html)
             if m:
-                stats["league"] = format_
+                stats["league"] = format_league(m.group(1))
+
+        if stats["level"] == "THM OPERATOR" or stats["level"].startswith("[0x"):
+            m = re.search(r'(\[0x[0-9a-fA-F]+\]\s*[A-Za-z0-9 _-]+)', html)
+            if m:
+                stats["level"] = m.group(1).strip().upper()
+
+    except Exception as inner_exc:
+        print(f"HTML fallback warning: {inner_exc}")
+
+    return stats
+
+
+def main() -> None:
+    stats = get_thm_stats(USERNAME)
+
+    with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
+        svg = f.read()
+
+    svg = (
+        svg.replace("{{RANK}}", stats["rank"])
+        .replace("{{TOP_PCT}}", stats["top_pct"])
+        .replace("{{LEVEL}}", stats["level"])
+        .replace("{{LEAGUE}}", stats["league"])
+        .replace("{{ROOMS}}", stats["rooms"])
+        .replace("{{BADGES}}", stats["badges"])
+        .replace("{{POINTS}}", stats["points"])
+        .replace("{{CAPABILITY}}", stats["capability"])
+    )
+
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(svg)
+
+    print(f"Generated {OUTPUT_PATH}:", stats)
+
+
+if __name__ == "__main__":
+    main()
