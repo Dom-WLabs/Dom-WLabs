@@ -1,6 +1,6 @@
 <div align="center">
 
-# Hi, I'm Dominik Witkowski 👋
+# Hi, I'm Dominik 👋
 ### Aspiring Cybersecurity | Network Security
 
 [![TryHackMe](https://img.shields.io/badge/TryHackMe-Dom0-212c42?style=for-the-badge&logo=tryhackme&logoColor=88cc14)](https://tryhackme.com/p/Dom0)
