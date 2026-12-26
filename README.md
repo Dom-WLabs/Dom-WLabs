@@ -56,8 +56,6 @@ IT specialist with hands-on commercial experience in deploying and troubleshooti
 - **Cisco CCNAv7:** Enterprise Networking, Security, and Automation *(2023)*
 - **Cisco CCNAv7:** Switching, Routing, and Wireless Essentials *(2023)*
 - **Cisco CCNAv7:** Introduction to Networks *(2022)*
-- **Web Security Hackathon:** Practical vulnerability identification (OWASP, Path Traversal, Zip Slip) and exploitation testing.
-
 ---
 
 ### 📂 Featured Repositories & Writeups
